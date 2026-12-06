@@ -8,6 +8,7 @@ const cut = name.lastIndexOf(' ');
 const lines = cut > 0 ? [name.slice(0, cut), name.slice(cut + 1)] : [name];
 const [role, ...rest] = headline.split('|').map((s) => s.trim());
 const focus = rest.join(' | ');
+const collab = site.collab.show && Boolean(site.contact.emailUser && site.contact.emailDomain);
 ---
 
 {/* The hero stays pinned while the visitor scrolls: the text lifts away and the noisy picture resolves. */}
@@ -27,7 +28,9 @@ const focus = rest.join(' | ');
       </p>
       <div class="hero__cta" data-avoid>
         <a class="btn btn--solid" href="#research" data-magnetic>View research <Arrow dir="down" /></a>
-        <a class="btn" href="#contact" data-magnetic>Contact</a>
+        {collab
+          ? <a class="btn" href="#collaborate" data-magnetic>{site.collab.title}</a>
+          : <a class="btn" href="#contact" data-magnetic>Contact</a>}
         {site.cv.file && <a class="btn" href={site.cv.file} data-magnetic>Download CV (PDF)</a>}
       </div>
     </div>

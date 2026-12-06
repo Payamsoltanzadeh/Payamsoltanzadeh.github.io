@@ -1,0 +1,158 @@
+---
+// "Work with me": a request builder. The visitor picks what they need and fills in a few fields,
+// and the request on the side is written as they go, resolving from noise into a clear message.
+// All text comes from "collab" in src/content/site.ts. The behavior is in src/scripts/collab.js.
+import { site } from '../content/site';
+import Arrow from './Arrow.astro';
+
+const c = site.collab;
+const { emailUser, emailDomain } = site.contact;
+const flip = (s: string) => s.split('').reverse().join('');
+const show = c.show && Boolean(emailUser && emailDomain);
+const offers = [...c.offers.map((o) => ({ ...o, other: false })), { ...c.other, basis: '', other: true }];
+const two = (n: number) => String(n).padStart(2, '0');
+// Lines of the request preview: key, the hint shown while the line is still empty, and the width of its noise strip.
+const lines = [
+  { key: 'who', hint: 'Your name', w: '46%' },
+  { key: 'topics', hint: 'What you need', w: '62%' },
+  { key: 'kind', hint: 'Type of work', w: '38%' },
+  { key: 'when', hint: 'Timeline', w: '30%' },
+  { key: 'message', hint: 'About the project', w: '70%' },
+  { key: 'reply', hint: 'Your email', w: '52%' },
+];
+---
+
+{show && (
+  <section class="section" id="collaborate" aria-labelledby="collaborate-title" data-section>
+    <div class="wrap">
+      <div class="section__rule" data-reveal="rule"></div>
+      <div class="section__grid">
+        <header class="section__head">
+          <h2 class="section__title collab__title" id="collaborate-title" data-reveal="mask">
+            <span class="mask"><span class="mask__in">{c.title}</span></span>
+          </h2>
+        </header>
+        <div class="section__body">
+          <p class="collab__lead" data-reveal>{c.lead}</p>
+        </div>
+      </div>
+
+      {/* The address is stored backwards in the page source and put together by script, to keep spam bots away. */}
+      <form class="collab" method="post" action="#collaborate" data-collab data-u={flip(emailUser)} data-d={flip(emailDomain)} data-greeting={c.greeting} data-endpoint={c.endpoint || undefined}>
+        <div class="collab__steps">
+          <fieldset class="collab__step">
+            <legend class="collab__legend"><span class="collab__legend-in"><span class="collab__n" aria-hidden="true">{two(1)}</span>What do you need?</span></legend>
+            <p class="collab__hint collab__js">Choose one or more.</p>
+            <div class="offers">
+              {offers.map((o, i) => (
+                <label class:list={['offer', o.other && 'offer--other']} data-reveal style={`--i:${i % 3}`}>
+                  <input class="offer__input" type="checkbox" name="topic" value={o.title} />
+                  <span class="offer__box">
+                    <span class="offer__check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.4l2.4 2.4 4.6-5.2"></path></svg></span>
+                    <span class="offer__title">{o.title}</span>
+                    <span class="offer__text">{o.text}</span>
+                    {o.basis && <span class="offer__basis label">Background: {o.basis}</span>}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="collab__step collab__js">
+            <legend class="collab__legend"><span class="collab__legend-in"><span class="collab__n" aria-hidden="true">{two(2)}</span>How should we work together?</span></legend>
+            <div class="picks">
+              {c.kinds.map((k) => (
+                <label class="pick"><input type="radio" name="kind" value={k} /><span class="chip pick__chip">{k}</span></label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="collab__step collab__js">
+            <legend class="collab__legend"><span class="collab__legend-in"><span class="collab__n" aria-hidden="true">{two(3)}</span>When?</span></legend>
+            <div class="picks">
+              {c.timelines.map((t) => (
+                <label class="pick"><input type="radio" name="when" value={t} /><span class="chip pick__chip">{t}</span></label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="collab__step collab__js">
+            <legend class="collab__legend"><span class="collab__legend-in"><span class="collab__n" aria-hidden="true">{two(4)}</span>About you and the project</span></legend>
+            <div class="fields">
+              <label class="field">
+                <span class="label">Your name</span>
+                <input class="field__input" type="text" name="name" autocomplete="name" maxlength="80" required />
+              </label>
+              <label class="field">
+                <span class="label">Your email</span>
+                <input class="field__input" type="email" name="email" autocomplete="email" maxlength="120" required />
+              </label>
+              <label class="field field--wide">
+                <span class="label">Organization (optional)</span>
+                <input class="field__input" type="text" name="org" autocomplete="organization" maxlength="100" />
+              </label>
+              <label class="field field--wide">
+                <span class="label">About the project</span>
+                <textarea class="field__input" name="message" rows="5" maxlength="1500" placeholder="A few lines are enough: the goal, the data or tools involved, and what you need from me." required></textarea>
+              </label>
+              {c.endpoint && <input class="collab__trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />}
+            </div>
+          </fieldset>
+
+          {/* Small screens: the meter stays in view while the form is filled in. */}
+          <div class="collab__bar collab__js">
+            <div class="signal" aria-hidden="true"><span>Noise</span><span class="signal__track"><span class="signal__fill"></span></span><span>Signal</span></div>
+            <a class="btn btn--small btn--solid" href="#request">Review <Arrow dir="down" /></a>
+          </div>
+
+          <p class="collab__nojs">To send a request, write to the address in the Contact section below.</p>
+        </div>
+
+        <aside class="collab__side collab__js" aria-label="Your request">
+          <div class="request" id="request" data-request>
+            <div class="request__head">
+              <p class="request__title label"><span class="request__title-a">Your request</span><span class="request__title-b" aria-hidden="true">Ready to send</span></p>
+              <div class="signal" aria-hidden="true"><span>Noise</span><span class="signal__track"><span class="signal__fill"></span></span><span>Signal</span></div>
+            </div>
+            <div class="request__body">
+              <p class="request__line is-set">{c.greeting}</p>
+              {lines.map((l) => (
+                <p class="request__line" data-line={l.key}>
+                  <span class="request__ghost" style={`--w:${l.w}`}>{l.hint}</span>
+                  <span class="request__text"></span>
+                </p>
+              ))}
+            </div>
+            <div class="request__foot">
+              <button class="btn btn--solid" type="submit" data-collab-send><span data-collab-send-label>Send request</span> <Arrow /></button>
+              <p class="request__note">
+                {c.endpoint
+                  ? 'The request is sent to me by email through a form service.'
+                  : 'Sending opens your email app with this request filled in. Nothing is stored on this site.'}
+              </p>
+            </div>
+          </div>
+
+          <div class="collab__sent" data-collab-sent tabindex="-1" hidden>
+            <div class="collab__ok">
+              <p class="collab__sent-title">Request sent</p>
+              <p>Thank you. I will reply by email.</p>
+            </div>
+            <div class="collab__mail">
+              <p class="collab__sent-title">One more step</p>
+              <p>Your email app should now show the request. Press send there and it is on its way.</p>
+              <p class="label">Nothing opened?</p>
+              <div class="collab__actions">
+                <a class="btn btn--small" href="#request" target="_blank" rel="noopener" data-collab-gmail>Open in Gmail</a>
+                <a class="btn btn--small" href="#request" data-collab-open>Try again</a>
+                <button class="btn btn--small" type="button" data-collab-copy><span data-collab-copy-label>Copy request</span></button>
+              </div>
+              <textarea class="field__input collab__raw" rows="6" readonly hidden aria-label="Your request as text" data-collab-raw></textarea>
+              <p class="collab__to">If you copy the request, send it to <a class="link collab__address" href="#contact" data-email data-u={flip(emailUser)} data-d={flip(emailDomain)}>the address in the Contact section</a>.</p>
+            </div>
+          </div>
+        </aside>
+      </form>
+    </div>
+  </section>
+)}

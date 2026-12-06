@@ -3,12 +3,14 @@ import { initPage } from './page.js';
 import { initField } from './field.js';
 import { initCompare } from './compare.js';
 import { initLorenz } from './lorenz.js';
+import { initCollab } from './collab.js';
 
 const safely = (fn) => {
   try { fn(); } catch (err) { console.error(err); }
 };
 
 safely(initPage);
+safely(() => initCollab(document.querySelector('[data-collab]')));
 window.__siteReady = true;
 
 // The canvases wait for a quiet moment so the text is on screen first.

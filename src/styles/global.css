@@ -426,7 +426,8 @@ button {
 :root[data-motion='off'] .i-play {
   display: block;
 }
-@media (min-width: 68rem) {
+/* The links need this much room next to the name. Narrower screens get the menu button. */
+@media (min-width: 74rem) {
   .nav__links {
     display: flex;
   }
@@ -1709,7 +1710,474 @@ canvas.compare__layer {
   text-wrap: balance;
 }
 
-/* ---------- 15. Contact ---------- */
+/* ---------- 15. Work with me ----------
+   A request builder. The request on the side starts as noise and becomes a readable
+   message as the form is filled in. Scripts set --signal (0 to 1) on the form. */
+.collab__title {
+  text-wrap: balance;
+}
+.collab__lead {
+  max-width: 38rem;
+  font: 400 var(--fs-lead) / 1.32 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.collab {
+  --signal: 0;
+  display: grid;
+  gap: 2rem clamp(1.5rem, 3.2vw, 3rem);
+  margin-top: clamp(2.25rem, 5vw, 3.75rem);
+}
+.collab__steps,
+.collab__side {
+  min-width: 0;
+}
+.collab__step {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.collab__step + .collab__step {
+  margin-top: clamp(2.25rem, 4.5vw, 3rem);
+}
+.collab__legend {
+  display: block;
+  width: 100%;
+  padding: 0 0 1.1rem;
+}
+.collab__legend-in {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  font: 400 clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem) / 1.2 var(--serif);
+  letter-spacing: -0.015em;
+}
+.collab__n {
+  font: 500 var(--fs-label) / 1 var(--sans);
+  letter-spacing: 0.09em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+.collab__hint {
+  margin: -0.6rem 0 1.1rem;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+.collab__nojs {
+  margin-top: 1.5rem;
+  color: var(--ink-2);
+}
+.js .collab__nojs {
+  display: none;
+}
+
+/* Cards to choose from. A chosen card fills with ink from the point where it was pressed. */
+.offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+}
+.offer,
+.pick {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.offer {
+  display: block;
+}
+.offer__input,
+.pick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.offer__box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 10rem;
+  padding: 1.15rem 1.15rem 1.05rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color 0.3s, color 0.3s, transform 0.45s var(--ease);
+}
+.offer--other .offer__box {
+  border-style: dashed;
+}
+.offer__box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  clip-path: circle(0% at var(--mx, 50%) var(--my, 50%));
+  transition: clip-path 0.6s var(--ease);
+}
+.offer:hover .offer__box {
+  border-color: var(--ink-3);
+  transform: translateY(-2px);
+}
+.offer:active .offer__box {
+  transform: scale(0.985);
+}
+.offer__input:focus-visible + .offer__box,
+.pick input:focus-visible + .pick__chip {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.offer__input:checked + .offer__box {
+  border-color: var(--ink);
+  border-style: solid;
+  color: var(--bg);
+}
+.offer__input:checked + .offer__box::before {
+  clip-path: circle(150% at var(--mx, 50%) var(--my, 50%));
+}
+.offer__title {
+  padding-right: 2rem;
+  font: 400 1.22rem / 1.2 var(--serif);
+  letter-spacing: -0.015em;
+}
+.offer__text {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+  transition: color 0.3s;
+}
+.offer__basis {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-size: 0.68rem;
+  transition: color 0.3s;
+}
+.offer__input:checked + .offer__box .offer__text {
+  color: color-mix(in srgb, var(--bg) 84%, var(--ink));
+}
+.offer__input:checked + .offer__box .offer__basis {
+  color: color-mix(in srgb, var(--bg) 68%, var(--ink));
+}
+.offer__check {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 50%;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+.offer__check svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  transition: stroke-dashoffset 0.35s var(--ease) 0.12s;
+}
+.offer__input:checked + .offer__box .offer__check {
+  background: var(--bg);
+  border-color: var(--bg);
+}
+.offer__input:checked + .offer__box .offer__check svg {
+  stroke-dashoffset: 0;
+}
+
+/* One-of-several choices */
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pick__chip {
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  background: var(--bg);
+}
+.pick:hover .pick__chip {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+.pick:active .pick__chip {
+  transform: scale(0.96);
+}
+.pick input:checked + .pick__chip {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+/* Text fields */
+.fields {
+  display: grid;
+  gap: 1.25rem 1rem;
+}
+.field {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.field__input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem / 1.5 var(--sans);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.25s;
+}
+textarea.field__input {
+  min-height: 8.5rem;
+  resize: vertical;
+}
+.field__input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.field__input:hover {
+  border-color: var(--ink-3);
+}
+.field__input:focus-visible {
+  border-color: var(--ink);
+  outline-offset: 0;
+}
+@media (min-width: 36rem) {
+  .fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+}
+.collab__trap {
+  position: absolute;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Noise-to-signal meter, the same idea as in the hero */
+.signal {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.signal__track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 2.5rem;
+  height: 1px;
+  background: var(--ink-3);
+}
+.signal__fill {
+  position: absolute;
+  inset: -1px 0;
+  background: var(--ink);
+  transform: scaleX(var(--signal, 0));
+  transform-origin: left;
+  transition: transform 0.7s var(--ease);
+}
+/* Small screens: the meter rides along at the bottom while the form is filled in. */
+.collab__bar {
+  position: sticky;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.75rem;
+  padding: 0.55rem 0.55rem 0.55rem 1rem;
+  border: 1px solid var(--ink);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.collab__bar .signal {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The request, written as the form is filled in */
+.request {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+}
+.request__head {
+  display: grid;
+  gap: 0.7rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.request__title {
+  display: grid;
+  color: var(--ink);
+}
+.request__title > span {
+  grid-area: 1 / 1;
+  transition: opacity 0.45s, transform 0.45s var(--ease);
+}
+.request__title-b {
+  opacity: 0;
+  transform: translateY(0.5rem);
+  color: var(--accent);
+}
+.request.is-clear .request__title-a {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+}
+.request.is-clear .request__title-b {
+  opacity: 1;
+  transform: none;
+}
+.request__body {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  min-height: 13.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.request__line {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* An empty line: a strip of noise and a note on what goes there. */
+.request__ghost {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 1.425rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.request__ghost::before {
+  content: '';
+  flex: 0 0 var(--w, 40%);
+  height: 0.8rem;
+  background: radial-gradient(circle at 50% 50%, currentColor 0.85px, transparent 1.25px) 0 0 / 5px 5px;
+  opacity: 0.6;
+  animation: static 0.7s steps(2, jump-none) infinite;
+}
+@keyframes static {
+  to { background-position: 2.5px 2.5px; }
+}
+.request__text {
+  white-space: pre-line;
+}
+.request__line[data-line='message'] .request__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+  overflow: hidden;
+}
+.request__line.is-set .request__ghost,
+.request__line:not(.is-set) .request__text {
+  display: none;
+}
+.request__foot {
+  display: grid;
+  gap: 0.8rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.request__foot .btn {
+  width: 100%;
+}
+.request__foot .btn:hover .arrow {
+  transform: translateX(3px);
+}
+.request__note {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+/* Shown after "Send request" */
+.collab__sent {
+  margin-top: 0.75rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  animation: fade-up 0.6s var(--ease) both;
+}
+.collab__ok,
+.collab__mail {
+  display: grid;
+  gap: 0.8rem;
+}
+.collab__sent[data-state='sent'] .collab__mail,
+.collab__sent[data-state='mail'] .collab__ok {
+  display: none;
+}
+.collab__sent-title {
+  font: 400 1.3rem / 1.2 var(--serif);
+  letter-spacing: -0.015em;
+}
+.collab__sent .label {
+  margin-top: 0.35rem;
+}
+.collab__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.collab__raw {
+  min-height: 8rem;
+  font-size: 0.85rem;
+}
+.collab__address {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 64rem) {
+  .collab {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20.5rem);
+    align-items: start;
+  }
+  .collab__side {
+    position: sticky;
+    top: calc(var(--nav-h) + 1.25rem);
+  }
+  .collab__bar {
+    display: none;
+  }
+}
+
+/* ---------- 16. Contact ---------- */
 .contact {
   display: grid;
   gap: clamp(2rem, 4vw, 3rem);
@@ -1753,7 +2221,7 @@ canvas.compare__layer {
   gap: 0.5rem;
 }
 
-/* ---------- 16. Footer ---------- */
+/* ---------- 17. Footer ---------- */
 .footer {
   padding-block: 1.75rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
@@ -1779,7 +2247,7 @@ canvas.compare__layer {
   transform: translateY(-3px);
 }
 
-/* ---------- 17. Theme switch: the new theme grows out of the button ---------- */
+/* ---------- 18. Theme switch: the new theme grows out of the button ---------- */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -1789,7 +2257,7 @@ canvas.compare__layer {
   z-index: 2;
 }
 
-/* ---------- 18. Motion off (the visitor's system setting, or the button in the top bar) ---------- */
+/* ---------- 19. Motion off (the visitor's system setting, or the button in the top bar) ---------- */
 :root[data-motion='off'] {
   scroll-behavior: auto;
 }
@@ -1801,17 +2269,25 @@ canvas.compare__layer {
   transition-delay: 0s !important;
 }
 
-/* ---------- 19. Without JavaScript: hide the parts that need it, keep all text ---------- */
+/* ---------- 20. Without JavaScript: hide the parts that need it, keep all text ---------- */
 html:not(.js) .hero__field,
 html:not(.js) .hero__foot,
 html:not(.js) .story__fig,
 html:not(.js) .lorenz,
 html:not(.js) .filters,
+html:not(.js) .collab__js,
+html:not(.js) .offer__check,
 html:not(.js) .nav__tools {
   display: none;
 }
+html:not(.js) .offer {
+  cursor: default;
+}
+html:not(.js) .collab {
+  display: block;
+}
 
-/* ---------- 20. Print ---------- */
+/* ---------- 21. Print ---------- */
 @media print {
   .nav,
   .hero__field,
@@ -1820,6 +2296,8 @@ html:not(.js) .nav__tools {
   .filters,
   .story__fig,
   .lorenz,
+  .collab__js,
+  .offer__check,
   .footer__top {
     display: none !important;
   }
@@ -1836,6 +2314,9 @@ html:not(.js) .nav__tools {
     position: static !important;
     height: auto !important;
     min-height: 0;
+  }
+  .collab {
+    display: block;
   }
   .hero__inner,
   .cards .card {

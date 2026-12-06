@@ -196,6 +196,37 @@ export const site = {
   // FILL IN: put your CV in the "public" folder as cv.pdf, then change '' to 'cv.pdf'.
   cv: { file: '' },
 
+  /* ---------- Work with me ----------
+     The request builder near the end of the page. Visitors pick what they need, fill in a few
+     fields and send the request to the email address in "contact" below.
+     Each offer is a title, one honest line, and "basis": where that experience comes from.
+     Only list work you would really take on. To hide the whole section, set show to false. */
+  collab: {
+    show: true,
+    title: 'Work with me',
+    lead: 'I take on projects and collaborations in the areas below. Pick what fits, add a few lines, and send me the request.',
+    offers: [
+      { title: 'Deep learning for medical imaging and radiotherapy', text: '3D deep-learning models (U-Net family) in PyTorch, for example for dose denoising.', basis: 'MSc thesis research' },
+      { title: 'Model benchmarking and evaluation', text: 'Comparing methods against a reference with task-specific metrics, for example gamma analysis.', basis: 'MSc thesis research' },
+      { title: 'Monte Carlo dose simulation', text: 'Geant4 simulations and dataset generation for radiotherapy dose studies.', basis: 'MSc thesis research' },
+      { title: 'LLM agents and assistants', text: 'Agents that do intake, call tools and APIs, and hand off to a person.', basis: 'DoctorLine' },
+      { title: 'AI product development', text: 'Building the technical side of an AI product.', basis: 'DoctorLine, co-founder and CTO' },
+      { title: 'Data analysis and statistics', text: 'Analysis in Python, R and SQL, with a background in statistics and epidemiology.', basis: 'MSc Data Science for Economics and Health' },
+      { title: 'Recurrent networks and dynamical systems', text: 'Recurrent neural networks for reconstructing dynamical systems, with sparsity regularization.', basis: 'AL-RNN research project' },
+      { title: 'Research collaboration', text: 'Joint work on deep learning for medical physics, medical image analysis or AI in healthcare.', basis: 'MSc thesis and AL-RNN research' },
+    ],
+    // The last card, for everything that is not on the list.
+    other: { title: 'Something else', text: 'Not on the list? Describe it and I will tell you honestly whether I can help.' },
+    kinds: ['Freelance project', 'Research collaboration', 'Consulting', 'Not sure yet'],
+    timelines: ['As soon as possible', 'In 1 to 3 months', 'Later', 'Flexible'],
+    // First line of the request that visitors send you.
+    greeting: 'Hello Payam,',
+    // Optional. While this is empty, "Send request" opens the visitor's email app with the request filled in.
+    // If you create a form at a form service such as Formspree, paste its address here
+    // (for example 'https://formspree.io/f/abcdwxyz') and requests are sent straight from the page.
+    endpoint: '',
+  },
+
   /* ---------- Contact ---------- */
   contact: {
     // The email is stored in two parts so that spam bots cannot read it from the page source.

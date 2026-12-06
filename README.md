@@ -42,6 +42,32 @@ that appears when the link is shared) and `public/apple-touch-icon.png`.
 Home address, date of birth, phone numbers, tax or VAT numbers, residence permit
 details, private family information. The site has no field for any of these. Keep it so.
 
+### The "Work with me" section
+
+Everything in it comes from `collab` in `site.ts`:
+
+- `offers`: the cards visitors can choose. Each one has a `title`, one honest line of `text`
+  and a `basis` (where that experience comes from). Add, change or remove cards freely, but
+  only list work you would really take on.
+- `kinds` and `timelines`: the choices under "How should we work together?" and "When?".
+- `greeting`: the first line of the request that visitors send you.
+- `show: false` hides the whole section, its link in the top bar and its button in the hero.
+
+**How a request reaches you.** By default, "Send request" opens the visitor's own email app
+with the request already written, addressed to the email in `contact`. The site stores
+nothing and sends nothing by itself. If no email app opens, the visitor gets three other
+ways: open the request in Gmail, try again, or copy the text.
+
+**Optional: send straight from the page.** If you want requests to arrive without the
+visitor's email app, create a form at a form service (for example Formspree), and paste the
+form address into `collab.endpoint`, for example `'https://formspree.io/f/abcdwxyz'`. The
+page then posts the request to that address as JSON (`name`, `email`, `organization`,
+`topics`, `kind`, `timeline`, `message`) and falls back to the email app if the service
+cannot be reached. This path was tested with a stand-in service, not with a real Formspree
+account, so send yourself one test request after you set it up. Note that a form service
+receives your visitors' names and emails. In Germany that normally means your site needs a
+privacy notice that says so.
+
 ---
 
 ## 2. What moves, and why
@@ -57,6 +83,7 @@ details, private family information. The site has no field for any of these. Kee
 | Experience | The timeline line fills as you scroll. Filter buttons rearrange the list. |
 | Skills | Language levels fill in on a CEFR scale (A1 to C2). |
 | Projects | The cards start as a loose stack and fan out to their places as you scroll. A soft light follows the pointer across each card. |
+| Work with me | A request builder. Chosen cards fill with ink from the point where they were pressed. The request on the right is written while the visitor fills in the form, and a noise-to-signal meter fills up. On phones the meter rides along at the bottom of the screen. |
 | Contact | A second dark panel opens up as the last scene of the page. |
 | Top bar | Scroll progress line, a marker that slides to the current section, a theme switch that grows from the button, and a pause button for all animation. |
 
@@ -79,7 +106,7 @@ Accessibility and speed:
 Files, if you want to adjust the design:
 
 - `src/styles/global.css`: all colors, type sizes and layout. Colors are the tokens at the top.
-- `src/scripts/`: the motion. `core.js` (shared helpers and `scrub`, the function that ties an effect to the scroll position), `field.js` (hero), `compare.js` (thesis figure and steps), `lorenz.js`, `page.js` (everything else).
+- `src/scripts/`: the motion. `core.js` (shared helpers and `scrub`, the function that ties an effect to the scroll position), `field.js` (hero), `compare.js` (thesis figure and steps), `lorenz.js`, `collab.js` (the "Work with me" form), `page.js` (everything else).
 - `src/components/`: one file per section.
 
 ---
@@ -197,10 +224,11 @@ is switched on, so your name and home address are not shown in the public domain
 - [ ] Every `FILL IN` in `site.ts` is either filled or deliberately left empty.
 - [ ] Photo, CV and thesis figures are added (or you are fine with the placeholders).
 - [ ] The email address in `contact` is the one you want to be public.
+- [ ] The cards in `collab.offers` only list work you would really take on. Send yourself one test request.
 - [ ] Look at the site on your phone and in dark mode.
 - [ ] Germany: a site used for professional purposes may need an *Impressum* (legal notice).
       That normally includes a postal address, so check what applies to you before you
-      share the site widely.
+      share the site widely. Offering paid work in "Work with me" makes this more likely.
 
 ---
 
