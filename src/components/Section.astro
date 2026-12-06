@@ -1,0 +1,23 @@
+---
+// Shared frame for every section: a line that draws in, a sticky title on the left, content on the right.
+// With "scene", the section becomes a dark panel that opens up as it scrolls into view.
+const { id, title, scene = false } = Astro.props;
+---
+
+<section class:list={['section', scene && 'scene']} id={id} aria-labelledby={`${id}-title`} data-section data-scene={scene ? 'on' : undefined}>
+  <div class="wrap">
+    <div class="section__rule" data-reveal="rule"></div>
+    <div class="section__grid">
+      <header class="section__head">
+        <div class="section__sticky">
+          <h2 class="section__title" id={`${id}-title`} data-reveal="mask">
+            <span class="mask"><span class="mask__in">{title}</span></span>
+          </h2>
+        </div>
+      </header>
+      <div class="section__body">
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>

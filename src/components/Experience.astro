@@ -1,0 +1,36 @@
+---
+import { site } from '../content/site';
+import Section from './Section.astro';
+const items = site.experience;
+const kinds = [
+  { key: 'all', label: 'All' },
+  { key: 'research', label: 'Research' },
+  { key: 'teaching', label: 'Teaching' },
+  { key: 'product', label: 'Product' },
+  { key: 'other', label: 'Other' },
+].map((k) => ({ ...k, n: k.key === 'all' ? items.length : items.filter((i) => i.kind === k.key).length }))
+ .filter((k) => k.n > 0);
+---
+
+<Section id="experience" title="Experience">
+  <div class="filters" role="group" aria-label="Filter experience by type" data-filters data-reveal>
+    {kinds.map((k) => (
+      <button class:list={['chip filter', { 'is-active': k.key === 'all' }]} type="button" data-filter={k.key} aria-pressed={k.key === 'all' ? 'true' : 'false'}>
+        {k.label}<span class="filter__n">{k.n}</span>
+      </button>
+    ))}
+  </div>
+
+  <ol class="timeline" data-timeline>
+    {items.map((e) => (
+      <li class="tl" data-kind={e.kind} data-reveal>
+        <p class="tl__when label">{e.when}</p>
+        <div class="tl__body">
+          <h3 class="tl__role">{e.role}</h3>
+          <p class="tl__org">{e.org}</p>
+          {e.text && <p class="tl__text">{e.text}</p>}
+        </div>
+      </li>
+    ))}
+  </ol>
+</Section>

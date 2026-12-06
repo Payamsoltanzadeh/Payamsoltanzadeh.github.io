@@ -1,0 +1,19 @@
+---
+// Two large lines of text that slide in opposite directions as the page scrolls.
+// They repeat the research interests from the About text, so they are decoration only:
+// the words are drawn by the stylesheet (from data-t) and screen readers skip them.
+import { site } from '../content/site';
+const items = site.about.interests ?? [];
+const loop = [...items, ...items, ...items];
+---
+
+{items.length > 0 && (
+  <div class="marquee" aria-hidden="true" data-marquee>
+    <p class="marquee__row">
+      {loop.map((item) => <span data-t={item}></span>)}
+    </p>
+    <p class="marquee__row marquee__row--back">
+      {[...loop].reverse().map((item) => <span data-t={item}></span>)}
+    </p>
+  </div>
+)}

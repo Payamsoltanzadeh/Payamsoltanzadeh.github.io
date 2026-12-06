@@ -1,0 +1,19 @@
+---
+import { site } from '../content/site';
+import Section from './Section.astro';
+const { bio, more } = site.about;
+const { photo, initials, name } = site.person;
+const words = bio.split(/\s+/).filter(Boolean);
+---
+
+<Section id="about" title="About">
+  <div class="about">
+    <div class="portrait" data-reveal>
+      {photo ? <img src={photo} alt={`Portrait of ${name}`} width="192" height="192" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials}</span>}
+    </div>
+    <p class="about__bio" data-ink>
+      {words.map((w) => <><span class="w">{w}</span>{' '}</>)}
+    </p>
+    {more && <p class="about__more" data-reveal>{more}</p>}
+  </div>
+</Section>

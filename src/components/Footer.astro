@@ -1,0 +1,14 @@
+---
+import { site } from '../content/site';
+import Arrow from './Arrow.astro';
+const year = new Date().getFullYear();
+const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+---
+
+<footer class="footer">
+  <div class="wrap footer__in">
+    <p>&copy; {year} {site.person.name}</p>
+    <p>No cookies, no tracking. Last updated {updated}.</p>
+    <a class="footer__top" href="#top">Back to top <Arrow dir="up" /></a>
+  </div>
+</footer>

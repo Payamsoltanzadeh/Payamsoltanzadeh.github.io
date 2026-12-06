@@ -1,0 +1,16 @@
+---
+import { site } from '../content/site';
+import Section from './Section.astro';
+---
+
+<Section id="projects" title="Projects & Activities">
+  <ul class="cards" data-fan>
+    {site.projects.map((p, i) => (
+      <li class="card" data-spot style={`--i:${i}`}>
+        {p.when && <p class="card__when label">{p.when}</p>}
+        <h3 class="card__title">{p.title}</h3>
+        {p.where && <p class="card__where">{p.where}</p>}
+      </li>
+    ))}
+  </ul>
+</Section>

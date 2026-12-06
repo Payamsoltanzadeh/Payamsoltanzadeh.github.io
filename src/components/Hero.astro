@@ -1,0 +1,52 @@
+---
+import { site } from '../content/site';
+import Arrow from './Arrow.astro';
+
+const { name, headline, location, status } = site.person;
+// The last word of the name goes on its own line.
+const cut = name.lastIndexOf(' ');
+const lines = cut > 0 ? [name.slice(0, cut), name.slice(cut + 1)] : [name];
+const [role, ...rest] = headline.split('|').map((s) => s.trim());
+const focus = rest.join(' | ');
+---
+
+{/* The hero stays pinned while the visitor scrolls: the text lifts away and the noisy picture resolves. */}
+<section class="hero" id="top" data-hero>
+  <div class="hero__pin">
+    <div class="wrap hero__inner">
+      <p class="hero__meta" data-avoid>
+        <span>{location}</span>
+        {status && <span class="hero__status"><i class="pulse" aria-hidden="true"></i>{status}</span>}
+      </p>
+      <h1 class="hero__name">
+        {lines.map((line, i) => <span class="mask"><span class="mask__in" style={`--i:${i}`} data-avoid>{line}</span></span>)}
+      </h1>
+      <p class="hero__headline" data-avoid>
+        <strong>{role}</strong>
+        {focus && <span>{focus}</span>}
+      </p>
+      <div class="hero__cta" data-avoid>
+        <a class="btn btn--solid" href="#research" data-magnetic>View research <Arrow dir="down" /></a>
+        <a class="btn" href="#contact" data-magnetic>Contact</a>
+        {site.cv.file && <a class="btn" href={site.cv.file} data-magnetic>Download CV (PDF)</a>}
+      </div>
+    </div>
+
+    <div class="hero__field" aria-hidden="true"><canvas data-field></canvas></div>
+
+    <div class="wrap hero__foot">
+      <div class="hero__meter" aria-hidden="true">
+        <p class="hero__cue">
+          <span class="hero__cue-a">Scroll to denoise <Arrow dir="down" /></span>
+          <span class="hero__cue-b">Denoised</span>
+        </p>
+        <div class="hero__scale">
+          <span>Noise</span>
+          <span class="hero__track"><span class="hero__fill"></span></span>
+          <span>Signal</span>
+        </div>
+      </div>
+      <p class="hero__caption">Illustration, not thesis data: simulated Monte Carlo noise on a synthetic dose map. Point at it to denoise.</p>
+    </div>
+  </div>
+</section>

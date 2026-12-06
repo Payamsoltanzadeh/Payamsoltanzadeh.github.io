@@ -1,0 +1,19 @@
+---
+import { site } from '../content/site';
+import Section from './Section.astro';
+---
+
+<Section id="education" title="Education">
+  <ul class="edu">
+    {site.education.map((e, i) => (
+      <li class="edu__row" data-reveal style={`--i:${i}`}>
+        <div>
+          <h3 class="edu__degree">{e.degree}</h3>
+          <p class="edu__school">{e.school}</p>
+        </div>
+        {e.when && <p class="edu__when label">{e.when}</p>}
+        {e.text && <p class="edu__text">{e.text}</p>}
+      </li>
+    ))}
+  </ul>
+</Section>

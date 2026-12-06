@@ -1,0 +1,167 @@
+---
+import { site } from '../content/site';
+const { thesis, alrnn } = site.research;
+const realFigure = Boolean(thesis.figure.noisy && thesis.figure.denoised);
+---
+
+<section class="section section--research" id="research" aria-labelledby="research-title" data-section>
+  <div class="wrap">
+    <div class="section__rule" data-reveal="rule"></div>
+    <div class="section__grid">
+      <header class="section__head">
+        <div class="section__sticky">
+          <h2 class="section__title" id="research-title" data-reveal="mask">
+            <span class="mask"><span class="mask__in">Research</span></span>
+          </h2>
+        </div>
+      </header>
+      <div class="section__body">
+        {/* A. MSc thesis: title */}
+        <header class="study__head">
+          <p class="study__tags" data-reveal>
+            <span class="tag">{thesis.kind}</span>
+            <span class="tag">{thesis.status}</span>
+          </p>
+          <h3 class="study__title study__title--big" data-reveal>{thesis.title}</h3>
+          <p class="study__where" data-reveal>{thesis.where}</p>
+        </header>
+      </div>
+    </div>
+  </div>
+
+  {/* A. MSc thesis: a dark scene. The figure stays in place while the four steps scroll past and change it. */}
+  <div class="scene" data-scene="on">
+    <div class="wrap">
+      <div class="story" data-compare>
+        <div class="story__fig">
+          <div class="compare__stage">
+            {
+              realFigure ? (
+                <>
+                  <img class="compare__layer" src={thesis.figure.noisy} alt="Low-statistics Monte Carlo dose (noisy input)" loading="lazy" decoding="async" />
+                  <img class="compare__layer compare__layer--top" src={thesis.figure.denoised} alt="Denoised dose (model output)" loading="lazy" decoding="async" />
+                </>
+              ) : (
+                <>
+                  <canvas class="compare__layer" data-layer="noisy" width="360" height="225" role="img" aria-label="Schematic dose map with simulated Monte Carlo noise" />
+                  <canvas class="compare__layer compare__layer--top" data-layer="clean" width="360" height="225" role="img" aria-label="The same schematic dose map without noise" />
+                </>
+              )
+            }
+            <span class="compare__tag compare__tag--l">Low-statistics input</span>
+            <span class="compare__tag compare__tag--r">Denoised output</span>
+            {!realFigure && <span class="compare__tag compare__tag--s">Schematic</span>}
+            <div class="compare__handle" role="slider" tabindex="0" aria-label="Drag to compare noisy input and denoised output" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <span class="compare__grip" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 5L3 9l3.5 4M11.5 5L15 9l-3.5 4"></path></svg>
+              </span>
+            </div>
+          </div>
+          <div class="story__extra">
+            {
+              realFigure ? (
+                thesis.figure.caption && <p class="story__note">{thesis.figure.caption}</p>
+              ) : (
+                <>
+                  <div class="compare__controls">
+                    <label for="stat-range">Simulated statistics</label>
+                    <span aria-hidden="true">low</span>
+                    <input class="range" id="stat-range" type="range" min="0" max="100" value="8" data-stat />
+                    <span aria-hidden="true">high</span>
+                  </div>
+                  <p class="story__note">
+                    Schematic illustration, computed in your browser from a synthetic dose model. It is not thesis data or model output. The lines on the denoised side are isodose levels at 30, 50, 70 and 90%. Drag the handle to compare, and move the slider to see how noise falls as simulated statistics rise.
+                  </p>
+                </>
+              )
+            }
+          </div>
+        </div>
+
+        <div class="story__text">
+          <h4 class="label story__label">What I did</h4>
+          <ol class="story__steps">
+            {thesis.did.map((d) => (
+              <li class="step">
+                <p class="step__label">{d.label}</p>
+                <p class="step__text">{d.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <dl class="stats">
+        {
+          thesis.stats.map((s, i) => (
+            <div class="stat" data-reveal style={`--i:${i}`}>
+              <dt class="stat__label">{s.label}</dt>
+              <dd class="stat__num">
+                <span data-count={s.value} data-decimals={s.decimals}>{s.value.toFixed(s.decimals)}</span>{s.suffix}
+              </dd>
+              {
+                s.gauge && (
+                  <dd class="gauge" aria-hidden="true" style={`--v:${s.value / 100}`}>
+                    <div class="gauge__track"><div class="gauge__fill" /></div>
+                    <div class="gauge__ticks"><span>0</span><span>50</span><span>100</span></div>
+                  </dd>
+                )
+              }
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="section__grid section__grid--tail">
+      <div class="section__body">
+        {/* A. MSc thesis: people (only if listed in site.ts) and status */}
+        <div class="study__cols">
+          {thesis.people.length > 0 && (
+            <div data-reveal>
+              <h4 class="label">People</h4>
+              <dl class="kv">
+                {thesis.people.map((p) => (
+                  <>
+                    <dt>{p.role}</dt>
+                    <dd>{p.name} <span class="kv__place">({p.place})</span></dd>
+                  </>
+                ))}
+              </dl>
+            </div>
+          )}
+          {thesis.publication && (
+            <div data-reveal style="--i:1">
+              <h4 class="label">Status</h4>
+              <p class="study__note">{thesis.publication}</p>
+            </div>
+          )}
+        </div>
+
+        {/* B. AL-RNN project */}
+        <article class="study study--split">
+          <div class="study__text">
+            <header class="study__head">
+              <p class="study__tags" data-reveal><span class="tag">{alrnn.kind}</span></p>
+              <h3 class="study__title" data-reveal>{alrnn.title}</h3>
+              <p class="study__where" data-reveal>{alrnn.where}</p>
+            </header>
+            <p class="study__para" data-reveal>{alrnn.text}</p>
+            {alrnn.finding && (
+              <div data-reveal>
+                <h4 class="label">Finding</h4>
+                <p class="study__para study__para--strong">{alrnn.finding}</p>
+              </div>
+            )}
+          </div>
+          <figure class="lorenz" data-reveal>
+            <canvas data-lorenz role="img" aria-label="Animated trajectory of the Lorenz-63 system"></canvas>
+            <figcaption>The Lorenz-63 system, integrated live in your browser. Drag to rotate.</figcaption>
+          </figure>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>

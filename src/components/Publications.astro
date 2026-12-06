@@ -1,0 +1,20 @@
+---
+import { site } from '../content/site';
+import Section from './Section.astro';
+import Arrow from './Arrow.astro';
+---
+
+<Section id="publications" title="Publications">
+  <ul class="pubs">
+    {site.publications.map((p) => (
+      <li class="pub" data-reveal>
+        {p.status && <p class="pub__status"><i class="pulse" aria-hidden="true"></i>{p.status}</p>}
+        <p class="pub__cite">
+          <span class="pub__authors">{p.authors}</span>
+          <span class="pub__title">{p.title}</span>
+        </p>
+        {p.link && <a class="link pub__link" href={p.link} rel="noopener">Read the preprint <Arrow dir="out" /></a>}
+      </li>
+    ))}
+  </ul>
+</Section>

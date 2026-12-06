@@ -1,0 +1,38 @@
+---
+import { site } from '../content/site';
+import Section from './Section.astro';
+const cefr = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+---
+
+<Section id="skills" title="Skills">
+  <dl class="skills">
+    {site.skills.map((g) => (
+      <div class="skills__row" data-reveal>
+        <dt class="skills__group">{g.group}</dt>
+        <dd class="skills__items">
+          {g.items.map((item) => <span class="chip skill">{item}</span>)}
+        </dd>
+      </div>
+    ))}
+  </dl>
+
+  <div class="langs">
+    <h3 class="langs__title" data-reveal>Languages</h3>
+    <div class="lang lang--scale" aria-hidden="true" data-reveal>
+      <span></span>
+      <span class="meter meter--labels">{cefr.map((c) => <span>{c}</span>)}</span>
+      <span></span>
+    </div>
+    <ul>
+      {site.languages.map((l, row) => (
+        <li class="lang" data-reveal style={`--i:${row}`}>
+          <span class="lang__name">{l.name}</span>
+          <span class="meter" role="img" aria-label={`${l.name}: ${l.level}`}>
+            {cefr.map((_, n) => <i style={`--f:${Math.max(0, Math.min(1, l.steps - n))};--n:${n}`} />)}
+          </span>
+          <span class="lang__level">{l.level}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Section>

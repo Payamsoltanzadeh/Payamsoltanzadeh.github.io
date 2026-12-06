@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import { site } from '../content/site';
+import { siteUrl } from '../lib/url';
+
+const { title, description } = site.meta;
+const { person, contact } = site;
+const abs = (path: string) => (siteUrl ? `${siteUrl}/${path}` : path);
+const [city = '', country = ''] = person.location.split(',').map((s) => s.trim());
+const sameAs = contact.links.map((l) => l.url).filter(Boolean);
+
+// A name written as "First (Nick) Last" is also known as "First Last" and "Nick Last".
+const nick = person.name.match(/^(\S+)\s+\((\S+)\)\s+(.+)$/);
+const alternateName = nick ? [`${nick[1]} ${nick[3]}`, `${nick[2]} ${nick[3]}`] : [];
+// Only degrees that are marked as completed count as "alumni of".
+const alumniOf = site.education
+  .filter((e) => /^completed/i.test(e.when))
+  .map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school.split(',')[0].trim() }));
+
+// Machine-readable summary of who this site is about. Search engines and AI assistants read it.
+// Everything here comes from site.ts.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  ...(alternateName.length ? { alternateName } : {}),
+  description,
+  jobTitle: person.headline.split('|')[0].trim(),
+  ...(site.about.interests?.length ? { knowsAbout: site.about.interests } : {}),
+  ...(alumniOf.length ? { alumniOf } : {}),
+  address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: country },
+  ...(siteUrl ? { url: `${siteUrl}/` } : {}),
+  ...(sameAs.length ? { sameAs } : {}),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={person.name} />
+    {siteUrl && <link rel="canonical" href={`${siteUrl}/`} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={abs('og.png')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {siteUrl && <meta property="og:url" content={`${siteUrl}/`} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+    <link rel="preload" href="fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style is:inline>
+      @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/inter-latin.woff2') format('woff2'); }
+      @font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('fonts/source-serif-4-latin.woff2') format('woff2'); }
+      @font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.5%; line-gap-override: 0%; }
+    </style>
+
+    <!-- Runs before the first paint: remembers theme and motion choices, and marks that scripts work. -->
+    <script is:inline>
+      (function () {
+        var r = document.documentElement, reduce = false;
+        r.classList.add('js');
+        try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t);
+          var m = localStorage.getItem('motion');
+          if (m === 'off' || (m !== 'on' && reduce)) r.setAttribute('data-motion', 'off');
+        } catch (e) { if (reduce) r.setAttribute('data-motion', 'off'); }
+        // Safety net: if the main script never starts, show everything without animation.
+        setTimeout(function () { if (!window.__siteReady) r.classList.remove('js'); }, 4000);
+      })();
+    </script>
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <slot />
+    <script>
+      import '../scripts/main.js';
+    </script>
+  </body>
+</html>
