@@ -79,13 +79,6 @@ export const site = {
      kind must be one of: 'research', 'teaching', 'product', 'other' (used by the filter buttons). */
   experience: [
     {
-      kind: 'teaching',
-      when: 'Nov 2026 to present',
-      role: 'Adjunct Instructor, Data Science / Computer Science',
-      org: 'Schiller International University, Heidelberg',
-      text: 'Teaching IT 505 Fundamentals of Database Technologies in the MS Data Science program.',
-    },
-    {
       kind: 'research',
       when: '',
       role: 'Researcher, medical physics / deep learning',
@@ -172,7 +165,6 @@ export const site = {
     { group: 'Machine learning for dynamical systems', items: ['Recurrent neural networks', 'Sparsity regularization'] },
     { group: 'Applied AI', items: ['LLM agents with tool calling (OpenAI GPT)', 'Product development'] },
     { group: 'Statistics', items: ['Statistics and epidemiology (MSc coursework)'] },
-    { group: 'Teaching', items: ['Database technologies (MS level)'] },
   ],
 
   /* steps = how many of the six CEFR steps (A1 A2 B1 B2 C1 C2) are filled. Half steps are allowed. */
